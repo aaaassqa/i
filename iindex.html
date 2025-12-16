@@ -1,0 +1,163 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>集計ツール</title>
+  <style>
+    body { font-family: sans-serif; }
+    button { margin: 3px; padding: 6px 10px; }
+    .selected { background: #4caf50; color: white; }
+    table { border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #555; padding: 3px; text-align: center; }
+    input { width: 90px; }
+  </style>
+</head>
+
+
+<body>
+
+
+<h2>項目名の設定（いつでも変更OK）</h2>
+
+
+<h3>11項目</h3>
+<div id="mainNames"></div>
+
+
+<h3>17項目</h3>
+<div id="subNames"></div>
+
+
+<hr>
+
+
+<h2>STEP1：11項目を選択</h2>
+<div id="main"></div>
+
+
+<h2>STEP2：17項目を選択</h2>
+<div id="sub"></div>
+
+
+<button onclick="countUp()">＋1 カウント</button>
+<p id="status"></p>
+
+
+<h2>集計表</h2>
+<div id="table"></div>
+
+
+<script>
+const counts = Array(11).fill().map(() => Array(17).fill(0));
+let mainNames = Array.from({length:11}, (_,i)=>`項目${i+1}`);
+let subNames  = Array.from({length:17}, (_,i)=>`${i+1}`);
+
+
+let selectedMain = null;
+let selectedSub = null;
+
+
+/* 項目名入力欄 */
+function drawNameInputs() {
+  const m = document.getElementById("mainNames");
+  const s = document.getElementById("subNames");
+  m.innerHTML = "";
+  s.innerHTML = "";
+
+
+  mainNames.forEach((name, i) => {
+    const input = document.createElement("input");
+    input.value = name;
+    input.oninput = () => {
+      mainNames[i] = input.value;
+      redraw();
+    };
+    m.appendChild(input);
+  });
+
+
+  subNames.forEach((name, i) => {
+    const input = document.createElement("input");
+    input.value = name;
+    input.oninput = () => {
+      subNames[i] = input.value;
+      redraw();
+    };
+    s.appendChild(input);
+  });
+}
+
+
+/* ボタン描画 */
+function drawButtons() {
+  const mainDiv = document.getElementById("main");
+  const subDiv = document.getElementById("sub");
+  mainDiv.innerHTML = "";
+  subDiv.innerHTML = "";
+
+
+  mainNames.forEach((name, i) => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    if (i === selectedMain) b.classList.add("selected");
+    b.onclick = () => { selectedMain = i; redraw(); };
+    mainDiv.appendChild(b);
+  });
+
+
+  subNames.forEach((name, j) => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    if (j === selectedSub) b.classList.add("selected");
+    b.onclick = () => { selectedSub = j; redraw(); };
+    subDiv.appendChild(b);
+  });
+}
+
+
+function countUp() {
+  if (selectedMain === null || selectedSub === null) return;
+  counts[selectedMain][selectedSub]++;
+  redraw();
+}
+
+
+function drawTable() {
+  let html = "<table><tr><th></th>";
+  subNames.forEach(n => html += `<th>${n}</th>`);
+  html += "</tr>";
+
+
+  counts.forEach((row, i) => {
+    html += `<tr><th>${mainNames[i]}</th>`;
+    row.forEach(v => html += `<td>${v}</td>`);
+    html += "</tr>";
+  });
+
+
+  html += "</table>";
+  document.getElementById("table").innerHTML = html;
+}
+
+
+function redraw() {
+  drawNameInputs();
+  drawButtons();
+  drawTable();
+
+
+  const s = document.getElementById("status");
+  if (selectedMain !== null && selectedSub !== null) {
+    s.textContent =
+      `${mainNames[selectedMain]} × ${subNames[selectedSub]} → ` +
+      counts[selectedMain][selectedSub];
+  }
+}
+
+
+redraw();
+</script>
+
+
+</body>
+</html>
